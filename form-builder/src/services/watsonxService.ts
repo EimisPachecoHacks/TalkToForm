@@ -1,7 +1,5 @@
 import axios from 'axios';
-
-// Backend API Configuration
-const API_BASE_URL = 'http://localhost:8000/api';
+import { API_BASE_URL } from '../config/api';
 
 interface Question {
   id: string;

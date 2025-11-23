@@ -1,4 +1,6 @@
 // Speech-to-Text Service for IBM Watson STT
+import { API_BASE_URL } from '../config/api';
+
 export interface STTResult {
   success: boolean;
   transcript?: string;
@@ -18,6 +20,7 @@ class SpeechToTextService {
   private stream: MediaStream | null = null;
 
   // Available Watson STT models
+  // Using Broadband models (16kHz) for best quality
   private models = {
     'en-US': 'en-US_BroadbandModel',
     'en-GB': 'en-GB_BroadbandModel',
@@ -41,47 +44,45 @@ class SpeechToTextService {
       }
 
       // Request microphone access with optimized settings for IBM Watson STT
-      this.stream = await navigator.mediaDevices.getUserMedia({ 
+      // Watson STT works best with 16kHz mono audio
+      this.stream = await navigator.mediaDevices.getUserMedia({
         audio: {
-          sampleRate: 44100, // High quality but compatible sample rate
-          sampleSize: 16,     // Standard 16-bit audio
-          channelCount: 1,    // Mono audio
-          echoCancellation: true,
-          noiseSuppression: true,
-          autoGainControl: true,
-          // Standard settings for compatibility
-          suppressLocalAudioPlayback: false,
-          latency: 0
-        } 
+          sampleRate: 16000,   // Watson STT optimal sample rate (16kHz for Broadband models)
+          sampleSize: 16,      // Standard 16-bit audio
+          channelCount: 1,     // Mono audio (required for best accuracy)
+          echoCancellation: true,     // Remove echo for clarity
+          noiseSuppression: true,     // Remove background noise
+          autoGainControl: true       // Normalize volume levels
+        }
       });
 
       // Clear previous chunks
       this.audioChunks = [];
 
       // Create MediaRecorder with optimized settings for IBM Watson STT
-      // Try WAV first, fallback to WebM if not supported
+      // Watson STT prefers uncompressed audio formats (WAV/PCM) for best accuracy
       let options_recorder: MediaRecorderOptions;
-      
+
       if (MediaRecorder.isTypeSupported('audio/wav')) {
         options_recorder = {
           mimeType: 'audio/wav',
-          audioBitsPerSecond: 128000 // High quality wav
+          audioBitsPerSecond: 256000 // Higher bitrate for better quality
         };
       } else if (MediaRecorder.isTypeSupported('audio/webm;codecs=pcm')) {
         options_recorder = {
           mimeType: 'audio/webm;codecs=pcm',
-          audioBitsPerSecond: 128000 // High quality pcm
+          audioBitsPerSecond: 256000 // Higher bitrate PCM
         };
       } else if (MediaRecorder.isTypeSupported('audio/webm;codecs=opus')) {
         options_recorder = {
           mimeType: 'audio/webm;codecs=opus',
-          audioBitsPerSecond: 64000 // Good quality opus
+          audioBitsPerSecond: 128000 // Higher bitrate for Opus (better quality)
         };
       } else {
-        // Fallback with good quality
+        // Fallback with higher quality
         options_recorder = {
           mimeType: 'audio/webm',
-          audioBitsPerSecond: 64000 // Good quality fallback
+          audioBitsPerSecond: 128000 // Higher quality fallback
         };
       }
       
@@ -97,7 +98,7 @@ class SpeechToTextService {
       };
 
       // Collect data in smaller chunks for better capture
-      this.mediaRecorder.start(100); // Collect data every 100ms instead of waiting until stop
+      this.mediaRecorder.start(100); // Collect data every 100ms
       this.isRecording = true;
 
       console.log('✅ Recording started successfully');
@@ -161,7 +162,7 @@ class SpeechToTextService {
       const model = options.model || this.models[options.language || 'en-US'] || 'en-US_BroadbandModel';
       formData.append('model', model);
 
-      const response = await fetch('http://localhost:8000/api/speech-to-text', {
+      const response = await fetch(`${API_BASE_URL}/speech-to-text`, {
         method: 'POST',
         body: formData,
       });

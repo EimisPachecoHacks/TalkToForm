@@ -1,4 +1,6 @@
 // Translation Service using IBM watsonx.ai
+import { API_BASE_URL } from '../config/api';
+
 export interface TranslationResult {
   success: boolean;
   originalText: string;
@@ -86,7 +88,7 @@ class TranslationService {
     try {
       console.log(`🌍 Translating: "${text.substring(0, 50)}..." to ${targetLang}`);
 
-      const response = await fetch('http://localhost:8000/api/translate', {
+      const response = await fetch(`${API_BASE_URL}/translate`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -125,7 +127,7 @@ class TranslationService {
     console.log(`🌍 Batch translating ${texts.length} texts to ${targetLang}`);
 
     try {
-      const response = await fetch('http://localhost:8000/api/translate', {
+      const response = await fetch(`${API_BASE_URL}/translate`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

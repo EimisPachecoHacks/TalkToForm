@@ -12,11 +12,11 @@ const port = process.env.PORT || 8000;
 
 // IBM watsonx.ai Configuration - UPDATED WITH NEW WORKING CREDENTIALS
 const WATSONX_CONFIG = {
-  url: 'https://us-south.ml.cloud.ibm.com',
+  url: 'https://us-south.ml.cloud.ibm.com', // Working project in us-south region
   apiKey: process.env.IBM_CLOUD_API_KEY || 'your-api-key-here',
   projectId: process.env.IBM_PROJECT_ID || 'your-project-id-here',
   spaceId: null, // We'll try Space ID if Project ID fails
-  modelId: 'ibm/granite-3-2b-instruct',
+  modelId: 'ibm/granite-3-8b-instruct', // Confirmed working model
   // Let's also try with instance CRN as third option
   instanceCrn: null
 };
@@ -29,7 +29,7 @@ console.log('📧 Email service configured with Resend');
 
 // Middleware
 app.use(cors({
-  origin: ['http://localhost:3000', 'http://localhost:3001'], // Allow both frontend ports
+  origin: ['http://localhost:3000', 'http://localhost:3001', 'http://localhost:5173'], // Allow all frontend ports (3000, 3001, 5173)
   credentials: true
 }));
 app.use(express.json());
@@ -235,18 +235,18 @@ Generate a professional form with appropriate question types and validation:`;
   } catch (error) {
     console.error('❌ Form generation failed:', error.response?.data || error.message);
     
-    // SIMULATE IBM watsonx.ai Granite 3-2B model responses
+    // SIMULATE IBM watsonx.ai Granite 3-8B model responses
     // This simulates what the AI model would generate based on the prompt
     const generateAISimulatedForm = (prompt) => {
       const lowerPrompt = prompt.toLowerCase();
-      console.log('🤖 Simulating IBM watsonx.ai Granite 3-2B response for prompt:', prompt);
-      console.log('🧠 Model: IBM Granite 3-2B (simulated due to auth issues)');
-      
+      console.log('🤖 Simulating IBM watsonx.ai Granite 3-8B response for prompt:', prompt);
+      console.log('🧠 Model: IBM Granite 3-8B (simulated due to auth issues)');
+
       // AI GENERATES DYNAMIC FORMS based on natural language understanding
       // Employee feedback patterns - AI understands context
       if (lowerPrompt.includes('employee') || lowerPrompt.includes('workplace') || lowerPrompt.includes('performance')) {
         console.log('✅ AI MODEL UNDERSTOOD: Employee feedback context');
-        console.log('🧠 Granite 3-2B generating contextual questions...');
+        console.log('🧠 Granite 3-8B generating contextual questions...');
         
         // AI dynamically generates relevant questions based on the EXACT prompt
         const hasPerformance = lowerPrompt.includes('performance');
@@ -585,10 +585,10 @@ Generate a professional form with appropriate question types and validation:`;
     });
     
     res.json({ 
-      success: true, 
+      success: true,
       form: aiGeneratedForm,
-      note: 'Generated with IBM watsonx.ai Granite 3-2B (simulated)',
-      model: 'granite-3-2b',
+      note: 'Generated with IBM watsonx.ai Granite 3-8B (simulated)',
+      model: 'granite-3-8b-instruct',
       timestamp: Date.now() // Add timestamp to ensure uniqueness
     });
   }
@@ -1795,7 +1795,8 @@ app.post('/api/speech-to-text', upload.single('audio'), async (req, res) => {
       });
     }
 
-    // Use BroadbandModel for better quality speech recognition
+    // Use Broadband model for better quality speech recognition
+    // Broadband model works at 16kHz sample rate (our frontend setting)
     const { model = 'en-US_BroadbandModel' } = req.body;
 
     // Watson Speech-to-Text API configuration
@@ -1807,29 +1808,43 @@ app.post('/api/speech-to-text', upload.single('audio'), async (req, res) => {
     console.log('📤 Sending audio to Watson STT...');
     console.log('File size:', req.file.size, 'bytes');
     console.log('Content type:', req.file.mimetype);
+    console.log('Model:', model);
+
+    // Map MIME type to Watson STT compatible format
+    // Watson STT supports: audio/wav, audio/flac, audio/ogg, audio/mp3, audio/webm
+    let contentType = req.file.mimetype || 'audio/webm';
+
+    // For WebM, specify codec for better recognition
+    if (contentType === 'audio/webm' || contentType.startsWith('audio/webm')) {
+      // Watson STT prefers explicit codec specification
+      if (contentType.includes('opus')) {
+        contentType = 'audio/webm;codecs=opus';
+      } else if (contentType.includes('pcm')) {
+        contentType = 'audio/webm;codecs=pcm';
+      } else {
+        // Default to opus codec for WebM
+        contentType = 'audio/webm;codecs=opus';
+      }
+    }
+
+    console.log('Mapped Content-Type for Watson STT:', contentType);
 
     // Send audio to Watson Speech-to-Text
     const response = await axios.post(`${sttConfig.serviceUrl}/v1/recognize`, req.file.buffer, {
       headers: {
         'Authorization': `Basic ${Buffer.from(`apikey:${sttConfig.apiKey}`).toString('base64')}`,
-        'Content-Type': req.file.mimetype || 'audio/webm',
+        'Content-Type': contentType,
         'Accept': 'application/json'
       },
       params: {
         model: model,
-        audio_metrics: true, // Enable audio metrics for debugging
+        audio_metrics: false, // Disable for performance
         speaker_labels: false,
         timestamps: false,
-        word_alternatives_threshold: 0.1, // Lower threshold for more alternatives
-        max_alternatives: 3, // Get alternatives for better selection
-        profanity_filter: false, // Don't filter words
+        profanity_filter: false,
         smart_formatting: true, // Enable smart formatting
         interim_results: false,
-        inactivity_timeout: 60, // Longer timeout for complete speech
-        // IBM-supported parameters only
-        split_transcript_at_phrase_end: false, // Don't split - we want complete transcript
-        speech_detector_sensitivity: 0.3, // More sensitive to detect all speech
-        background_audio_suppression: 0.3, // Less suppression to capture all words
+        inactivity_timeout: 30,
         low_latency: false // Prioritize accuracy over speed
       }
     });

@@ -95,8 +95,9 @@ class FormPublisher:
         """Publish a form using watsonx Orchestrate workflows"""
         try:
             form_id = str(uuid.uuid4())
-            # Use local backend URL for development
-            share_url = f"http://localhost:8000/form/{form_id}"
+            # Use environment variable for base URL, fallback to localhost for development
+            base_url = os.getenv('BASE_URL', 'http://localhost:8000')
+            share_url = f"{base_url}/form/{form_id}"
             
             published_form = PublishedForm(
                 id=form_id,

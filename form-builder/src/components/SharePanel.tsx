@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { API_BASE_URL } from '../config/api';
 
 interface SharePanelProps {
   shareUrl: string;
@@ -94,7 +95,7 @@ const SharePanel: React.FC<SharePanelProps> = ({
       console.log('📤 Sending request to backend:', requestBody);
       
       // Send to backend
-      const response = await fetch('http://localhost:8000/api/send-emails', {
+      const response = await fetch(`${API_BASE_URL}/send-emails`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

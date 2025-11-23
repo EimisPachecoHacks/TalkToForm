@@ -34,36 +34,35 @@ const FormBuilder: React.FC = () => {
     return result;
   };
 
-  const handleGenerateForm = async () => {
-    console.log('🚀 handleGenerateForm called');
-    console.log('📝 Current prompt:', prompt);
-    
-    if (!prompt.trim()) {
+  // Generate form with a specific prompt (for templates)
+  const handleGenerateFormWithPrompt = async (specificPrompt: string) => {
+    console.log('🚀 handleGenerateFormWithPrompt called with:', specificPrompt);
+
+    if (!specificPrompt.trim()) {
       console.log('❌ Empty prompt, returning');
       return;
     }
-    
+
     console.log('✅ Valid prompt, proceeding with generation');
     setIsLoading(true);
-    
+    setPrompt(specificPrompt); // Update UI to show the prompt
+
     // Clear any existing form to ensure fresh state
     console.log('🗑️ Clearing existing form state');
     setGeneratedForm(null);
     setCurrentQuestionId(null);
     setEditingQuestionId(null);
-    
+
     try {
-      console.log('📡 Calling generateForm with prompt:', prompt);
-      const form = await generateForm(prompt);
+      console.log('📡 Calling generateForm with prompt:', specificPrompt);
+      const form = await generateForm(specificPrompt);
       console.log('✅ Form received from backend:', form);
       console.log('📋 Form title:', form.title);
       console.log('📋 Form questions count:', form.questions.length);
       console.log('📋 Form questions:', form.questions.map(q => q.label));
-      
+
       setGeneratedForm(form);
       setCurrentQuestionId(form.questions[0]?.id ?? null);
-      // Clear the prompt after successful generation
-      setPrompt('');
       console.log('✅ Form state updated successfully');
     } catch (error) {
       console.error('❌ Error generating form:', error);
@@ -71,6 +70,20 @@ const FormBuilder: React.FC = () => {
       setIsLoading(false);
       console.log('✅ Loading state cleared');
     }
+  };
+
+  const handleGenerateForm = async () => {
+    console.log('🚀 handleGenerateForm called');
+    console.log('📝 Current prompt:', prompt);
+
+    if (!prompt.trim()) {
+      console.log('❌ Empty prompt, returning');
+      return;
+    }
+
+    await handleGenerateFormWithPrompt(prompt);
+    // Clear the prompt after successful generation
+    setPrompt('');
   };
 
   const renderQuestion = (question: Question) => {
@@ -599,18 +612,13 @@ Instructions:
                   <h4>🚀 <TranslatedText context="ui">Quick Start Templates</TranslatedText></h4>
                   <p><TranslatedText context="ui">Click any template to get started instantly</TranslatedText></p>
                   <div className="template-grid">
-                    <button 
+                    <button
                       className="template-btn"
                       onClick={async () => {
                         console.log('🎯 TEMPLATE CLICKED: Customer Satisfaction');
-                        const newPrompt = "Create a customer satisfaction survey with rating scales from 1-5, comment boxes for feedback, and demographic questions including age, location, and how they heard about us";
-                        console.log('📝 Setting prompt to:', newPrompt);
-                        setPrompt(newPrompt);
-                        // Auto-generate the form immediately
-                        console.log('🚀 Auto-generating form for template');
-                        setTimeout(() => {
-                          document.querySelector<HTMLButtonElement>('.modern-generate-btn')?.click();
-                        }, 100);
+                        const templatePrompt = "Create a customer satisfaction survey with rating scales from 1-5, comment boxes for feedback, and demographic questions including age, location, and how they heard about us";
+                        console.log('📝 Generating form with prompt:', templatePrompt);
+                        await handleGenerateFormWithPrompt(templatePrompt);
                       }}
                     >
                       <div className="template-icon">😊</div>
@@ -618,18 +626,13 @@ Instructions:
                       <div className="template-desc"><TranslatedText context="ui">Rating scales, feedback, demographics</TranslatedText></div>
                     </button>
                     
-                    <button 
+                    <button
                       className="template-btn"
                       onClick={async () => {
                         console.log('🎯 TEMPLATE CLICKED: Event Registration');
-                        const newPrompt = "Create an event registration form with attendee information, meal preferences, dietary restrictions, emergency contact, t-shirt size, and special accommodation requests";
-                        console.log('📝 Setting prompt to:', newPrompt);
-                        setPrompt(newPrompt);
-                        // Auto-generate the form immediately
-                        console.log('🚀 Auto-generating form for template');
-                        setTimeout(() => {
-                          document.querySelector<HTMLButtonElement>('.modern-generate-btn')?.click();
-                        }, 100);
+                        const templatePrompt = "Create an event registration form with attendee information, meal preferences, dietary restrictions, emergency contact, t-shirt size, and special accommodation requests";
+                        console.log('📝 Generating form with prompt:', templatePrompt);
+                        await handleGenerateFormWithPrompt(templatePrompt);
                       }}
                     >
                       <div className="template-icon">🎉</div>
@@ -637,18 +640,13 @@ Instructions:
                       <div className="template-desc"><TranslatedText context="ui">Attendee info, preferences, accommodations</TranslatedText></div>
                     </button>
                     
-                    <button 
+                    <button
                       className="template-btn"
                       onClick={async () => {
                         console.log('🎯 TEMPLATE CLICKED: Employee Feedback');
-                        const newPrompt = "Create an employee feedback form with performance ratings, career development goals, workplace satisfaction, training needs, and suggestions for improvement";
-                        console.log('📝 Setting prompt to:', newPrompt);
-                        setPrompt(newPrompt);
-                        // Auto-generate the form immediately
-                        console.log('🚀 Auto-generating form for template');
-                        setTimeout(() => {
-                          document.querySelector<HTMLButtonElement>('.modern-generate-btn')?.click();
-                        }, 100);
+                        const templatePrompt = "Create an employee feedback form with performance ratings, career development goals, workplace satisfaction, training needs, and suggestions for improvement";
+                        console.log('📝 Generating form with prompt:', templatePrompt);
+                        await handleGenerateFormWithPrompt(templatePrompt);
                       }}
                     >
                       <div className="template-icon">💼</div>
@@ -656,18 +654,13 @@ Instructions:
                       <div className="template-desc"><TranslatedText context="ui">Performance, goals, workplace satisfaction</TranslatedText></div>
                     </button>
                     
-                    <button 
+                    <button
                       className="template-btn"
                       onClick={async () => {
                         console.log('🎯 TEMPLATE CLICKED: Product Feedback');
-                        const newPrompt = "Create a product feedback form with product rating, ease of use, feature requests, likelihood to recommend, price satisfaction, and overall experience";
-                        console.log('📝 Setting prompt to:', newPrompt);
-                        setPrompt(newPrompt);
-                        // Auto-generate the form immediately
-                        console.log('🚀 Auto-generating form for template');
-                        setTimeout(() => {
-                          document.querySelector<HTMLButtonElement>('.modern-generate-btn')?.click();
-                        }, 100);
+                        const templatePrompt = "Create a product feedback form with product rating, ease of use, feature requests, likelihood to recommend, price satisfaction, and overall experience";
+                        console.log('📝 Generating form with prompt:', templatePrompt);
+                        await handleGenerateFormWithPrompt(templatePrompt);
                       }}
                     >
                       <div className="template-icon">📱</div>
@@ -675,18 +668,13 @@ Instructions:
                       <div className="template-desc"><TranslatedText context="ui">Ratings, features, recommendations</TranslatedText></div>
                     </button>
                     
-                    <button 
+                    <button
                       className="template-btn"
                       onClick={async () => {
                         console.log('🎯 TEMPLATE CLICKED: Contact Form');
-                        const newPrompt = "Create a contact form with name, email, phone, company, subject selection, message, preferred contact method, and urgency level";
-                        console.log('📝 Setting prompt to:', newPrompt);
-                        setPrompt(newPrompt);
-                        // Auto-generate the form immediately
-                        console.log('🚀 Auto-generating form for template');
-                        setTimeout(() => {
-                          document.querySelector<HTMLButtonElement>('.modern-generate-btn')?.click();
-                        }, 100);
+                        const templatePrompt = "Create a contact form with name, email, phone, company, subject selection, message, preferred contact method, and urgency level";
+                        console.log('📝 Generating form with prompt:', templatePrompt);
+                        await handleGenerateFormWithPrompt(templatePrompt);
                       }}
                     >
                       <div className="template-icon">📞</div>
@@ -694,18 +682,13 @@ Instructions:
                       <div className="template-desc"><TranslatedText context="ui">Business inquiries, support requests</TranslatedText></div>
                     </button>
                     
-                    <button 
+                    <button
                       className="template-btn"
                       onClick={async () => {
                         console.log('🎯 TEMPLATE CLICKED: Survey & Poll');
-                        const newPrompt = "Create a survey poll with multiple choice questions, yes/no questions, rating scales, and an optional comment section for additional feedback";
-                        console.log('📝 Setting prompt to:', newPrompt);
-                        setPrompt(newPrompt);
-                        // Auto-generate the form immediately
-                        console.log('🚀 Auto-generating form for template');
-                        setTimeout(() => {
-                          document.querySelector<HTMLButtonElement>('.modern-generate-btn')?.click();
-                        }, 100);
+                        const templatePrompt = "Create a survey poll with multiple choice questions, yes/no questions, rating scales, and an optional comment section for additional feedback";
+                        console.log('📝 Generating form with prompt:', templatePrompt);
+                        await handleGenerateFormWithPrompt(templatePrompt);
                       }}
                     >
                       <div className="template-icon">📊</div>
@@ -720,7 +703,7 @@ Instructions:
             <div className="tech-footer">
               <div className="tech-badges">
                 <span className="tech-badge primary">IBM watsonx.ai</span>
-                <span className="tech-badge secondary">Granite 3-2B</span>
+                <span className="tech-badge secondary">Granite 3-8B</span>
                 <span className="tech-badge tertiary">watsonx Orchestrate</span>
               </div>
             </div>
@@ -740,7 +723,7 @@ Instructions:
               <h3>🧠 AI Working Its Magic</h3>
               <p>IBM watsonx.ai is crafting your perfect form...</p>
               <div className="loading-details">
-                <span className="loading-badge">IBM Granite 3-2B</span>
+                <span className="loading-badge">IBM Granite 3-8B</span>
                 <span className="loading-progress">Analyzing • Structuring • Optimizing</span>
               </div>
             </div>

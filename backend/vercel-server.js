@@ -379,7 +379,9 @@ app.post('/api/translate', async (req, res) => {
 
 app.post('/api/send-emails', async (req, res) => {
   try {
-    const { recipients, subject, message, formUrl } = req.body;
+    // Accept both 'recipients' and 'emails' for backwards compatibility
+    const { recipients, emails, subject, message, formUrl } = req.body;
+    const recipientList = recipients || emails;
 
     if (!resend) {
       return res.status(500).json({
@@ -388,14 +390,14 @@ app.post('/api/send-emails', async (req, res) => {
       });
     }
 
-    if (!recipients || !subject || !formUrl) {
+    if (!recipientList || !subject || !formUrl) {
       return res.status(400).json({
         success: false,
-        error: 'Recipients, subject, and formUrl are required'
+        error: 'Recipients/emails, subject, and formUrl are required'
       });
     }
 
-    const emailPromises = recipients.map(email =>
+    const emailPromises = recipientList.map(email =>
       resend.emails.send({
         from: 'onboarding@resend.dev',
         to: email,
@@ -412,7 +414,7 @@ app.post('/api/send-emails', async (req, res) => {
 
     res.json({
       success: true,
-      message: `Emails sent to ${recipients.length} recipient(s)`
+      message: `Emails sent to ${recipientList.length} recipient(s)`
     });
   } catch (error) {
     console.error('Email sending error:', error);
@@ -453,10 +455,12 @@ app.post('/api/publish-form', async (req, res) => {
     console.log(`✅ Form published successfully: ${formId}`);
     console.log(`💾 Form stored for sharing`);
 
-    // Get the base URL from environment or use the Vercel URL
-    const baseUrl = process.env.BASE_URL ||
-                    process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` :
-                    'https://prompt2form.vercel.app';
+    // Always use the production URL (not preview URLs which have auth)
+    // VERCEL_URL includes preview URLs which have deployment protection
+    // Use VERCEL_PROJECT_PRODUCTION_URL for the actual production domain
+    const baseUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL
+                    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+                    : process.env.BASE_URL || 'https://prompt2form.vercel.app';
 
     const shareUrl = `${baseUrl}/form/${formId}`;
 

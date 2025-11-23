@@ -1,4 +1,6 @@
 // IBM Watson Text-to-Speech Service
+import { API_BASE_URL } from '../config/api';
+
 interface TTSConfig {
   apiKey: string;
   serviceUrl: string;
@@ -24,7 +26,7 @@ class TextToSpeechService {
       console.log('🔊 Synthesizing text:', text.substring(0, 50) + '...');
       
       // Make request to our backend TTS endpoint
-      const response = await fetch('http://localhost:8000/api/text-to-speech', {
+      const response = await fetch(`${API_BASE_URL}/text-to-speech`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
