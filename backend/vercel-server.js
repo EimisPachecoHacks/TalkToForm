@@ -423,6 +423,180 @@ app.post('/api/send-emails', async (req, res) => {
   }
 });
 
+// Initialize global storage for published forms and responses
+// NOTE: In production, use a proper database. For Vercel serverless, this is in-memory
+// and will reset on cold starts. For a real deployment, consider using Vercel KV, MongoDB, etc.
+if (!global.publishedForms) {
+  global.publishedForms = {};
+}
+
+if (!global.formResponses) {
+  global.formResponses = {};
+}
+
+// Publish form endpoint
+app.post('/api/publish-form', async (req, res) => {
+  try {
+    console.log('📝 Publishing form...');
+    const formData = req.body;
+
+    // Generate a unique form ID
+    const formId = 'form_' + Date.now() + '_' + Math.random().toString(36).substring(7);
+
+    // Store the form in memory
+    global.publishedForms[formId] = {
+      ...formData,
+      publishedAt: new Date().toISOString(),
+      formId: formId
+    };
+
+    console.log(`✅ Form published successfully: ${formId}`);
+    console.log(`💾 Form stored for sharing`);
+
+    // Get the base URL from environment or use the Vercel URL
+    const baseUrl = process.env.BASE_URL ||
+                    process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` :
+                    'https://prompt2form.vercel.app';
+
+    const shareUrl = `${baseUrl}/form/${formId}`;
+
+    res.json({
+      success: true,
+      form_id: formId,
+      share_url: shareUrl,
+      message: 'Form published successfully'
+    });
+
+  } catch (error) {
+    console.error('❌ Form publishing error:', error.message);
+    res.status(500).json({
+      success: false,
+      error: error.message || 'Form publishing failed'
+    });
+  }
+});
+
+// Get published form
+app.get('/api/form/:formId', async (req, res) => {
+  try {
+    const { formId } = req.params;
+
+    if (!global.publishedForms || !global.publishedForms[formId]) {
+      return res.status(404).json({
+        success: false,
+        error: 'Form not found'
+      });
+    }
+
+    res.json({
+      success: true,
+      form: global.publishedForms[formId]
+    });
+
+  } catch (error) {
+    console.error('❌ Get form error:', error.message);
+    res.status(500).json({
+      success: false,
+      error: error.message
+    });
+  }
+});
+
+// Submit response to a form
+app.post('/api/submit-response/:formId', async (req, res) => {
+  try {
+    console.log(`📊 Collecting response for form ${req.params.formId}...`);
+    const { formId } = req.params;
+    const responseData = req.body;
+
+    // Check if form exists
+    if (!global.publishedForms || !global.publishedForms[formId]) {
+      console.error(`❌ Form ${formId} not found`);
+      return res.status(404).json({
+        success: false,
+        error: 'Form not found'
+      });
+    }
+
+    // Initialize responses array for this form if not exists
+    if (!global.formResponses[formId]) {
+      global.formResponses[formId] = [];
+    }
+
+    // Create response record
+    const response = {
+      id: Date.now().toString(),
+      formId: formId,
+      answers: responseData.answers,
+      submittedAt: new Date().toISOString(),
+      ip_address: req.ip,
+      user_agent: req.get('User-Agent')
+    };
+
+    // Store the response
+    global.formResponses[formId].push(response);
+
+    console.log(`✅ Response collected successfully for form ${formId}`);
+    console.log(`📊 Total responses for this form: ${global.formResponses[formId].length}`);
+
+    res.json({
+      success: true,
+      message: 'Response submitted successfully',
+      response_id: response.id
+    });
+
+  } catch (error) {
+    console.error('❌ Response collection error:', error.message);
+    res.status(500).json({
+      success: false,
+      error: error.message || 'Response collection failed'
+    });
+  }
+});
+
+// Get analytics for a form
+app.get('/api/analytics/:formId', async (req, res) => {
+  try {
+    console.log(`📈 Getting analytics for form ${req.params.formId}...`);
+    const { formId } = req.params;
+
+    // Check if form exists
+    if (!global.publishedForms || !global.publishedForms[formId]) {
+      return res.status(404).json({
+        success: false,
+        error: 'Form not found'
+      });
+    }
+
+    const responses = global.formResponses[formId] || [];
+    const form = global.publishedForms[formId];
+
+    // Calculate basic analytics
+    const analytics = {
+      form_id: formId,
+      form_title: form.title,
+      total_responses: responses.length,
+      published_at: form.publishedAt,
+      last_response_at: responses.length > 0 ? responses[responses.length - 1].submittedAt : null,
+      responses: responses
+    };
+
+    console.log(`✅ Analytics retrieved: ${responses.length} responses`);
+
+    res.json({
+      success: true,
+      analytics: analytics
+    });
+
+  } catch (error) {
+    console.error('❌ Analytics error:', error.message);
+    res.status(500).json({
+      success: false,
+      error: error.message
+    });
+  }
+});
+
 // Health check
 app.get('/api/health', (req, res) => {
   res.json({
