@@ -8,12 +8,55 @@ const { Resend } = require('resend');
 const app = express();
 
 // IBM watsonx.ai Configuration
+// Log all environment variables for debugging (only keys, not values)
+console.log('🔍 All environment variable keys:', Object.keys(process.env).length, 'total');
+console.log('🔍 Environment variables with IBM/WATSON:', Object.keys(process.env).filter(k => k.includes('IBM') || k.includes('WATSON')));
+console.log('🔍 All env var keys (first 50 chars each):', Object.keys(process.env).map(k => k.substring(0, 50)));
+
+// Try to get the API key and Project ID from environment
+// Check multiple possible variable names in case there's a naming issue
+const apiKey = process.env.IBM_CLOUD_API_KEY ||
+               process.env.WATSONX_API_KEY ||
+               process.env.IBM_API_KEY ||
+               process.env.IBMCLOUD_API_KEY;
+
+const projectId = process.env.IBM_PROJECT_ID ||
+                  process.env.WATSONX_PROJECT_ID ||
+                  process.env.PROJECT_ID;
+
+console.log('🔍 Checked variable names for API key:', {
+  'IBM_CLOUD_API_KEY': process.env.IBM_CLOUD_API_KEY?.length || 0,
+  'WATSONX_API_KEY': process.env.WATSONX_API_KEY?.length || 0,
+  'IBM_API_KEY': process.env.IBM_API_KEY?.length || 0,
+  'IBMCLOUD_API_KEY': process.env.IBMCLOUD_API_KEY?.length || 0
+});
+
+console.log('🔍 Checked variable names for Project ID:', {
+  'IBM_PROJECT_ID': process.env.IBM_PROJECT_ID?.length || 0,
+  'WATSONX_PROJECT_ID': process.env.WATSONX_PROJECT_ID?.length || 0,
+  'PROJECT_ID': process.env.PROJECT_ID?.length || 0
+});
+
+console.log('🔍 NODE_ENV:', process.env.NODE_ENV);
+console.log('🔍 VERCEL:', process.env.VERCEL);
+console.log('🔍 VERCEL_ENV:', process.env.VERCEL_ENV);
+
 const WATSONX_CONFIG = {
   url: process.env.WATSONX_URL || 'https://us-south.ml.cloud.ibm.com',
-  apiKey: process.env.IBM_CLOUD_API_KEY,
-  projectId: process.env.IBM_PROJECT_ID,
-  modelId: 'ibm/granite-3-2b-instruct',
+  apiKey: apiKey,
+  projectId: projectId,
+  modelId: 'ibm/granite-3-8b-instruct',
 };
+
+// Log config status (without exposing sensitive values)
+console.log('📝 WATSONX_CONFIG status:', {
+  hasUrl: !!WATSONX_CONFIG.url,
+  hasApiKey: !!WATSONX_CONFIG.apiKey,
+  hasProjectId: !!WATSONX_CONFIG.projectId,
+  apiKeyLength: WATSONX_CONFIG.apiKey?.length || 0,
+  projectIdLength: WATSONX_CONFIG.projectId?.length || 0,
+  modelId: WATSONX_CONFIG.modelId
+});
 
 // Resend Configuration
 const RESEND_API_KEY = process.env.RESEND_API_KEY;
@@ -36,8 +79,12 @@ let tokenExpiry = 0;
 // Get IBM Cloud access token
 async function getAccessToken() {
   if (accessToken && Date.now() < tokenExpiry - 300000) {
+    console.log('✅ Using cached access token');
     return accessToken;
   }
+
+  console.log('🔑 Requesting new IBM Cloud access token...');
+  console.log('🔑 API Key length:', WATSONX_CONFIG.apiKey?.length || 0);
 
   try {
     const response = await axios.post(
@@ -56,42 +103,83 @@ async function getAccessToken() {
     accessToken = response.data.access_token;
     tokenExpiry = Date.now() + (response.data.expires_in * 1000);
 
+    console.log('✅ Successfully obtained access token');
     return accessToken;
   } catch (error) {
-    console.error('Failed to get IBM Cloud access token:', error.response?.data || error.message);
-    throw new Error('Failed to authenticate with IBM Cloud');
+    console.error('❌ Failed to get IBM Cloud access token');
+    console.error('Error status:', error.response?.status);
+    console.error('Error data:', error.response?.data);
+    console.error('Error message:', error.message);
+    throw new Error(`Failed to authenticate with IBM Cloud: ${error.response?.data?.errorMessage || error.message}`);
   }
 }
 
 // Helper function to call watsonx.ai
 async function callWatsonxAI(prompt, parameters = {}) {
+  console.log('🤖 Calling watsonx.ai...');
+  console.log('🤖 Model:', WATSONX_CONFIG.modelId);
+  console.log('🤖 Project ID:', WATSONX_CONFIG.projectId?.substring(0, 8) + '...');
+  console.log('🤖 Prompt length:', prompt.length);
+
   const token = await getAccessToken();
 
-  const response = await axios.post(
-    `${WATSONX_CONFIG.url}/ml/v1/text/generation?version=2023-05-29`,
-    {
-      input: prompt,
-      model_id: WATSONX_CONFIG.modelId,
-      project_id: WATSONX_CONFIG.projectId,
-      parameters: {
-        max_new_tokens: parameters.max_new_tokens || 2000,
-        temperature: parameters.temperature || 0.5,
-        ...parameters
+  try {
+    const response = await axios.post(
+      `${WATSONX_CONFIG.url}/ml/v1/text/generation?version=2023-05-29`,
+      {
+        input: prompt,
+        model_id: WATSONX_CONFIG.modelId,
+        project_id: WATSONX_CONFIG.projectId,
+        parameters: {
+          max_new_tokens: parameters.max_new_tokens || 2000,
+          temperature: parameters.temperature || 0.5,
+          ...parameters
+        }
+      },
+      {
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        }
       }
-    },
-    {
-      headers: {
-        'Authorization': `Bearer ${token}`,
-        'Content-Type': 'application/json',
-        'Accept': 'application/json'
-      }
-    }
-  );
+    );
 
-  return response.data.results?.[0]?.generated_text || '';
+    console.log('✅ watsonx.ai call successful');
+    console.log('✅ Response length:', response.data.results?.[0]?.generated_text?.length || 0);
+    return response.data.results?.[0]?.generated_text || '';
+  } catch (error) {
+    console.error('❌ watsonx.ai call failed');
+    console.error('Error status:', error.response?.status);
+    console.error('Error data:', JSON.stringify(error.response?.data, null, 2));
+    console.error('Error message:', error.message);
+    throw error;
+  }
 }
 
 // API Routes
+// Debug endpoint to check environment variables
+app.get('/api/debug', (req, res) => {
+  res.json({
+    environment: process.env.NODE_ENV || 'development',
+    vercel: process.env.VERCEL || 'false',
+    vercelEnv: process.env.VERCEL_ENV || 'none',
+    hasApiKey: !!WATSONX_CONFIG.apiKey,
+    hasProjectId: !!WATSONX_CONFIG.projectId,
+    apiKeyLength: WATSONX_CONFIG.apiKey?.length || 0,
+    projectIdLength: WATSONX_CONFIG.projectId?.length || 0,
+    modelId: WATSONX_CONFIG.modelId,
+    url: WATSONX_CONFIG.url,
+    // Check raw process.env values
+    rawApiKeyExists: 'IBM_CLOUD_API_KEY' in process.env,
+    rawProjectIdExists: 'IBM_PROJECT_ID' in process.env,
+    rawApiKeyType: typeof process.env.IBM_CLOUD_API_KEY,
+    rawProjectIdType: typeof process.env.IBM_PROJECT_ID,
+    // List all IBM/WATSON env vars (keys only)
+    ibmEnvVars: Object.keys(process.env).filter(k => k.includes('IBM') || k.includes('WATSON'))
+  });
+});
+
 app.post('/api/test-connection', async (req, res) => {
   try {
     const token = await getAccessToken();
@@ -142,20 +230,78 @@ Return ONLY valid JSON in this exact format:
       max_new_tokens: 2000
     });
 
-    // Extract JSON from response
-    const jsonMatch = generatedText.match(/\{[\s\S]*\}/);
-    if (!jsonMatch) {
-      throw new Error('Invalid response from AI model');
+    console.log('📝 Generated text preview:', generatedText.substring(0, 200));
+    console.log('📝 Generated text length:', generatedText.length);
+
+    // Extract JSON from response - try multiple approaches
+    let formData = null;
+    let parseError = null;
+
+    // Method 1: Try to find a valid JSON object by balancing braces
+    try {
+      const firstBrace = generatedText.indexOf('{');
+      if (firstBrace === -1) {
+        throw new Error('No JSON object found in response');
+      }
+
+      let braceCount = 0;
+      let jsonEndIndex = -1;
+
+      for (let i = firstBrace; i < generatedText.length; i++) {
+        if (generatedText[i] === '{') braceCount++;
+        if (generatedText[i] === '}') braceCount--;
+
+        if (braceCount === 0) {
+          jsonEndIndex = i + 1;
+          break;
+        }
+      }
+
+      if (jsonEndIndex === -1) {
+        throw new Error('Unclosed JSON object in response');
+      }
+
+      const jsonString = generatedText.substring(firstBrace, jsonEndIndex);
+      console.log('📝 Extracted JSON:', jsonString);
+      formData = JSON.parse(jsonString);
+    } catch (error) {
+      parseError = error;
+      console.error('❌ JSON parsing failed:', error.message);
+
+      // Method 2: Try simple regex as fallback
+      try {
+        const jsonMatch = generatedText.match(/\{[^]*?\n\}/);
+        if (jsonMatch) {
+          formData = JSON.parse(jsonMatch[0]);
+        }
+      } catch (e) {
+        console.error('❌ Regex fallback also failed:', e.message);
+      }
     }
 
-    const formData = JSON.parse(jsonMatch[0]);
+    if (!formData) {
+      console.error('📝 Full generated text:', generatedText);
+      throw new Error(`Failed to parse AI response: ${parseError?.message || 'Invalid JSON'}`);
+    }
+
+    console.log('✅ Successfully parsed form data');
+    console.log('✅ Form title:', formData.title);
+    console.log('✅ Number of questions:', formData.questions?.length || 0);
 
     res.json({ success: true, form: formData });
   } catch (error) {
     console.error('Form generation error:', error);
+    console.error('Error stack:', error.stack);
+    console.error('Error response:', error.response?.data);
     res.status(500).json({
       success: false,
-      error: error.message
+      error: error.message,
+      details: error.response?.data || error.stack,
+      config: {
+        hasApiKey: !!WATSONX_CONFIG.apiKey,
+        hasProjectId: !!WATSONX_CONFIG.projectId,
+        modelId: WATSONX_CONFIG.modelId
+      }
     });
   }
 });
