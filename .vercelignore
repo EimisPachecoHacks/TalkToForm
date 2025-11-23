@@ -1,0 +1,12 @@
+node_modules
+.git
+.env.local
+.env.*.local
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.DS_Store
+*.log
+change_timestamps.py
+change_timestamps.sh
+TIMESTAMP_CHANGE_README.md
