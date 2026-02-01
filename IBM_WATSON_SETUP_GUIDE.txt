@@ -1,0 +1,465 @@
+IBM WATSON SERVICES SETUP GUIDE - COMPLETE WALKTHROUGH
+========================================================
+
+This guide provides step-by-step instructions to set up all IBM Watson services
+required for the Prompt2Form application.
+
+SERVICES TO SET UP:
+-------------------
+1. IBM watsonx.ai (Form Generation & AI Processing)
+2. IBM watsonx Orchestrate (Agent Orchestration & Workflow)
+3. Watson Speech-to-Text (Voice Input)
+4. Watson Text-to-Speech (Voice Output)
+
+PREREQUISITES:
+--------------
+□ IBM Cloud Account (https://cloud.ibm.com)
+□ Credit card for verification (IBM has free tier)
+□ Active email address
+
+═══════════════════════════════════════════════════════════════════
+PART 1: IBM WATSONX.AI SETUP
+═══════════════════════════════════════════════════════════════════
+
+PURPOSE: Provides AI form generation using Granite 3-8B model
+NEEDED VALUES: IBM_CLOUD_API_KEY, IBM_PROJECT_ID
+
+STEP 1: Create IBM Cloud API Key
+---------------------------------
+1. Log in to IBM Cloud: https://cloud.ibm.com
+2. In the top navigation bar, click "Manage" dropdown
+3. Select "Access (IAM)" from the menu
+4. In the left sidebar, click "API keys"
+5. Click "Create +" button (blue button on the right)
+6. Enter details:
+   - Name: "Prompt2Form-API-Key"
+   - Description: "API key for Prompt2Form application"
+7. Click "Create"
+8. **IMPORTANT**: Copy the API key immediately (shows only once)
+   - Click "Copy" or "Download" to save it
+   - Save it in a secure location
+   - This is your IBM_CLOUD_API_KEY
+
+ALTERNATIVE METHOD (Direct Link):
+- Go directly to: https://cloud.ibm.com/iam/apikeys
+- Click "Create +"
+- Follow steps 6-8 above
+
+STEP 2: Create watsonx.ai Project
+----------------------------------
+1. Navigate to: https://cloud.ibm.com/catalog/services/watsonx-ai
+2. Click "Create" or "Get started"
+3. Select your plan:
+   - Choose "Lite" (Free tier) or "Essentials" for production
+4. Configure service:
+   - Service name: "watsonx-ai-prompt2form"
+   - Resource group: Default or create new
+   - Location: Choose closest region (us-south, eu-de, jp-tok)
+5. Click "Create"
+6. Wait for provisioning (1-2 minutes)
+
+STEP 3: Create watsonx Project
+-------------------------------
+1. After service creation, click "Launch watsonx.ai"
+2. Click "Create project" or "New project"
+3. Select "Create an empty project"
+4. Enter project details:
+   - Name: "Prompt2Form"
+   - Description: "AI-powered form builder application"
+   - Storage: Select or create Cloud Object Storage
+5. Click "Create"
+
+STEP 4: Get Project ID
+-----------------------
+1. In your watsonx.ai project, click "Manage" tab
+2. Look for "Project ID" section
+3. Click "Copy" icon next to Project ID
+4. This is your IBM_PROJECT_ID
+
+STEP 5: Associate API Key with Project
+---------------------------------------
+1. In watsonx.ai, go to "Manage" → "Access (IAM)"
+2. Ensure your user has "Admin" or "Editor" role
+3. Your API key created earlier will work with this project
+
+ENVIRONMENT VARIABLES TO SET:
+IBM_CLOUD_API_KEY=your_api_key_from_step_1
+IBM_PROJECT_ID=your_project_id_from_step_4
+
+═══════════════════════════════════════════════════════════════════
+PART 2: IBM WATSONX ORCHESTRATE SETUP
+═══════════════════════════════════════════════════════════════════
+
+PURPOSE: Orchestrates AI agents and manages form workflows
+NEEDED VALUES: ORCHESTRATE_API_KEY, ORCHESTRATE_URL
+
+STEP 1: Access watsonx Orchestrate
+-----------------------------------
+1. Go to: https://cloud.ibm.com/catalog/services/watson-orchestrate
+2. Click "Create" or "Launch watsonx Orchestrate"
+3. If prompted, select your plan:
+   - Free trial available
+   - Choose region: US, EU, or Asia-Pacific
+
+STEP 2: Create Orchestrate Instance
+------------------------------------
+1. Configure service:
+   - Service name: "watsonx-orchestrate-prompt2form"
+   - Resource group: Default
+   - Location: Choose region (note: affects URL)
+     * us-south → https://api.us-south.watson-orchestrate.cloud.ibm.com
+     * eu-de → https://api.eu-de.watson-orchestrate.cloud.ibm.com
+     * jp-tok → https://api.jp-tok.watson-orchestrate.cloud.ibm.com
+2. Click "Create"
+3. Wait for provisioning
+
+STEP 3: Get Service Credentials
+--------------------------------
+1. After creation, click on your service instance
+2. In left sidebar, click "Service credentials"
+3. Click "New credential +"
+4. Configure:
+   - Name: "prompt2form-credentials"
+   - Role: "Manager" or "Writer"
+5. Click "Add"
+6. Click "View credentials" (dropdown arrow)
+7. Copy the entire JSON
+
+STEP 4: Extract API Key and URL
+--------------------------------
+From the credentials JSON, extract:
+- "apikey": This is your ORCHESTRATE_API_KEY
+- "url": This is your ORCHESTRATE_URL
+
+Example credentials JSON:
+{
+  "apikey": "abc123xyz...",
+  "url": "https://api.jp-tok.watson-orchestrate.cloud.ibm.com/instances/xxxxx"
+}
+
+ENVIRONMENT VARIABLES TO SET:
+ORCHESTRATE_API_KEY=apikey_value_from_credentials
+ORCHESTRATE_URL=url_value_from_credentials
+
+═══════════════════════════════════════════════════════════════════
+PART 3: WATSON SPEECH-TO-TEXT SETUP
+═══════════════════════════════════════════════════════════════════
+
+PURPOSE: Converts voice input to text for form generation
+NEEDED VALUES: WATSON_STT_API_KEY, WATSON_STT_URL
+
+STEP 1: Create Speech-to-Text Service
+--------------------------------------
+1. Go to: https://cloud.ibm.com/catalog/services/speech-to-text
+2. Click "Create"
+3. Configure service:
+   - Service name: "speech-to-text-prompt2form"
+   - Resource group: Default
+   - Location: Choose region
+     * Recommended: Same region as watsonx.ai for lower latency
+     * Available: Dallas, London, Frankfurt, Sydney, Tokyo, Washington DC
+   - Plan: "Lite" (Free tier - 500 min/month) or "Standard"
+4. Click "Create"
+
+STEP 2: Get Service Credentials
+--------------------------------
+1. After creation, you'll see the service dashboard
+2. In left sidebar, click "Service credentials"
+3. If credentials exist, click to view
+4. If no credentials:
+   - Click "New credential +"
+   - Name: "prompt2form-stt"
+   - Role: "Manager" or "Writer"
+   - Click "Add"
+5. Click "View credentials" dropdown
+6. Copy the JSON
+
+STEP 3: Extract API Key and URL
+--------------------------------
+From credentials JSON:
+- "apikey": This is your WATSON_STT_API_KEY
+- "url": This is your WATSON_STT_URL
+
+Example URL by region:
+- Dallas: https://api.us-south.speech-to-text.watson.cloud.ibm.com
+- Sydney: https://api.au-syd.speech-to-text.watson.cloud.ibm.com
+- London: https://api.eu-gb.speech-to-text.watson.cloud.ibm.com
+- Frankfurt: https://api.eu-de.speech-to-text.watson.cloud.ibm.com
+- Tokyo: https://api.jp-tok.speech-to-text.watson.cloud.ibm.com
+
+ENVIRONMENT VARIABLES TO SET:
+WATSON_STT_API_KEY=apikey_from_credentials
+WATSON_STT_URL=url_from_credentials/instances/instance_id
+
+═══════════════════════════════════════════════════════════════════
+PART 4: WATSON TEXT-TO-SPEECH SETUP
+═══════════════════════════════════════════════════════════════════
+
+PURPOSE: Converts text to voice for accessibility features
+NEEDED VALUES: WATSON_TTS_API_KEY, WATSON_TTS_URL
+
+STEP 1: Create Text-to-Speech Service
+--------------------------------------
+1. Go to: https://cloud.ibm.com/catalog/services/text-to-speech
+2. Click "Create"
+3. Configure service:
+   - Service name: "text-to-speech-prompt2form"
+   - Resource group: Default
+   - Location: Choose region (recommend same as STT)
+     * Available: Dallas, London, Frankfurt, Sydney, Tokyo, Washington DC
+   - Plan: "Lite" (Free tier - 10,000 chars/month) or "Standard"
+4. Click "Create"
+
+STEP 2: Get Service Credentials
+--------------------------------
+1. After creation, go to service dashboard
+2. Left sidebar → "Service credentials"
+3. If credentials exist, view them
+4. If no credentials:
+   - Click "New credential +"
+   - Name: "prompt2form-tts"
+   - Role: "Manager" or "Writer"
+   - Click "Add"
+5. Click "View credentials"
+6. Copy the JSON
+
+STEP 3: Extract API Key and URL
+--------------------------------
+From credentials JSON:
+- "apikey": This is your WATSON_TTS_API_KEY
+- "url": This is your WATSON_TTS_URL
+
+Example URL by region:
+- Dallas: https://api.us-south.text-to-speech.watson.cloud.ibm.com
+- Sydney: https://api.au-syd.text-to-speech.watson.cloud.ibm.com
+- London: https://api.eu-gb.text-to-speech.watson.cloud.ibm.com
+
+ENVIRONMENT VARIABLES TO SET:
+WATSON_TTS_API_KEY=apikey_from_credentials
+WATSON_TTS_URL=url_from_credentials/instances/instance_id
+
+═══════════════════════════════════════════════════════════════════
+PART 5: CONFIGURE YOUR APPLICATION
+═══════════════════════════════════════════════════════════════════
+
+STEP 1: Update .env File
+-------------------------
+1. Navigate to: backend/.env
+2. Update with your credentials:
+
+```
+# IBM watsonx.ai Configuration
+IBM_CLOUD_API_KEY=your_api_key_here
+IBM_PROJECT_ID=your_project_id_here
+
+# IBM watsonx Orchestrate Configuration
+ORCHESTRATE_API_KEY=your_orchestrate_key_here
+ORCHESTRATE_URL=your_orchestrate_url_here
+
+# Watson Speech-to-Text Configuration
+WATSON_STT_API_KEY=your_stt_key_here
+WATSON_STT_URL=your_stt_url_here
+
+# Watson Text-to-Speech Configuration
+WATSON_TTS_API_KEY=your_tts_key_here
+WATSON_TTS_URL=your_tts_url_here
+```
+
+STEP 2: Verify Configuration
+-----------------------------
+1. Save the .env file
+2. Restart your backend server:
+   ```
+   cd backend
+   node server.js
+   ```
+3. Check console output for service confirmations:
+   - ✓ IBM watsonx.ai integration ready
+   - ✓ IBM watsonx Orchestrate form publishing ready
+   - ✓ IBM Watson Speech-to-Text ready
+   - ✓ IBM Watson Text-to-Speech ready
+
+STEP 3: Test Each Service
+--------------------------
+Test Form Generation:
+1. Open http://localhost:3000
+2. Try generating a simple form
+3. Check console for successful API calls
+
+Test Voice Input (STT):
+1. Click the microphone button
+2. Speak a form description
+3. Verify transcription appears
+
+Test Voice Output (TTS):
+1. Use any TTS feature
+2. Verify audio playback works
+
+Test Orchestrate:
+1. Publish a form
+2. Verify form is stored
+3. Check analytics endpoint
+
+═══════════════════════════════════════════════════════════════════
+TROUBLESHOOTING COMMON ISSUES
+═══════════════════════════════════════════════════════════════════
+
+Issue 1: "Unauthorized" or "401" Errors
+----------------------------------------
+Solution:
+- Verify API keys are correct (no extra spaces)
+- Check API key has correct permissions
+- Regenerate API key if needed
+- Ensure service is in "Active" state
+
+Issue 2: "Project not found" Error
+-----------------------------------
+Solution:
+- Verify PROJECT_ID is correct
+- Ensure API key has access to project
+- Check project status in watsonx.ai dashboard
+- Try creating a new project
+
+Issue 3: Speech Services Not Working
+-------------------------------------
+Solution:
+- Verify URLs include /instances/instance_id
+- Check browser microphone permissions
+- Test with different browser
+- Verify service plan has quota remaining
+
+Issue 4: Orchestrate Connection Fails
+--------------------------------------
+Solution:
+- Verify URL format is complete
+- Check service credentials are "Manager" role
+- Ensure region matches URL
+- Try regenerating credentials
+
+Issue 5: Rate Limiting Errors
+------------------------------
+Solution:
+- Check service plan quotas
+- Upgrade from Lite to Standard plan
+- Implement request caching
+- Add retry logic with backoff
+
+═══════════════════════════════════════════════════════════════════
+MONITORING & MAINTENANCE
+═══════════════════════════════════════════════════════════════════
+
+Monitor Service Usage:
+1. Go to IBM Cloud Dashboard
+2. Select each service
+3. View "Usage" tab
+4. Check:
+   - API calls count
+   - Quota remaining
+   - Error rates
+   - Response times
+
+Set Up Alerts:
+1. In each service dashboard
+2. Configure usage alerts
+3. Set thresholds (e.g., 80% of quota)
+4. Add email notifications
+
+Rotate API Keys (Security Best Practice):
+1. Create new API key
+2. Update .env with new key
+3. Test application
+4. Delete old API key
+5. Repeat every 90 days
+
+═══════════════════════════════════════════════════════════════════
+COST OPTIMIZATION
+═══════════════════════════════════════════════════════════════════
+
+Free Tier Limits:
+- watsonx.ai: Limited API calls
+- Speech-to-Text: 500 min/month
+- Text-to-Speech: 10,000 chars/month
+- Orchestrate: Trial period limits
+
+Tips to Stay in Free Tier:
+1. Implement caching for frequent requests
+2. Use lazy loading for voice features
+3. Limit form generation retries
+4. Monitor usage dashboard weekly
+5. Set up usage alerts at 80%
+
+When to Upgrade:
+- Approaching free tier limits
+- Need higher availability
+- Require faster response times
+- Production deployment
+
+═══════════════════════════════════════════════════════════════════
+SECURITY BEST PRACTICES
+═══════════════════════════════════════════════════════════════════
+
+1. NEVER commit .env files to git
+2. Add .env to .gitignore
+3. Use environment variables in production
+4. Rotate API keys regularly
+5. Use service credentials with minimum required permissions
+6. Monitor for unauthorized access
+7. Enable IP whitelisting if available
+8. Use HTTPS for all API calls
+
+═══════════════════════════════════════════════════════════════════
+QUICK REFERENCE - SERVICE URLS
+═══════════════════════════════════════════════════════════════════
+
+Create Services:
+- watsonx.ai: https://cloud.ibm.com/catalog/services/watsonx-ai
+- Orchestrate: https://cloud.ibm.com/catalog/services/watson-orchestrate
+- Speech-to-Text: https://cloud.ibm.com/catalog/services/speech-to-text
+- Text-to-Speech: https://cloud.ibm.com/catalog/services/text-to-speech
+
+Dashboards:
+- IBM Cloud: https://cloud.ibm.com
+- watsonx.ai: https://dataplatform.cloud.ibm.com/wx
+- Resource List: https://cloud.ibm.com/resources
+
+Documentation:
+- watsonx.ai: https://www.ibm.com/docs/en/watsonx-as-a-service
+- Orchestrate: https://www.ibm.com/docs/en/watson-orchestrate
+- STT: https://cloud.ibm.com/docs/speech-to-text
+- TTS: https://cloud.ibm.com/docs/text-to-speech
+
+Support:
+- IBM Cloud Support: https://cloud.ibm.com/unifiedsupport
+- Community: https://community.ibm.com/community/user/watsonai
+- Stack Overflow: Tag with [ibm-watson] [ibm-cloud]
+
+═══════════════════════════════════════════════════════════════════
+COMPLETION CHECKLIST
+═══════════════════════════════════════════════════════════════════
+
+□ Created IBM Cloud account
+□ Generated IBM Cloud API key
+□ Created watsonx.ai project
+□ Obtained Project ID
+□ Set up watsonx Orchestrate instance
+□ Created Orchestrate credentials
+□ Set up Speech-to-Text service
+□ Created STT credentials
+□ Set up Text-to-Speech service
+□ Created TTS credentials
+□ Updated backend/.env file with all credentials
+□ Tested form generation
+□ Tested voice input (STT)
+□ Tested voice output (TTS)
+□ Tested form publishing (Orchestrate)
+□ Set up usage monitoring
+□ Configured usage alerts
+□ Added .env to .gitignore
+□ Documented credentials securely
+
+═══════════════════════════════════════════════════════════════════
+
+CONGRATULATIONS! 🎉
+Your Prompt2Form application is now fully configured with IBM Watson services!
+
+For questions or issues, refer to IBM Cloud documentation or community forums.

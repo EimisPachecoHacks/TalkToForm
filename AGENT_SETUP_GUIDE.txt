@@ -1,0 +1,186 @@
+IBM WATSON AGENT SETUP GUIDE
+==============================
+
+This guide explains how to set up each agent in IBM Watson using the provided prompt files.
+
+AGENTS TO CREATE:
+-----------------
+1. FORM_GENERATOR_AGENT - Creates forms from natural language
+2. FORM_EDITOR_AGENT - Edits existing forms with contextual understanding
+3. EMAIL_DISTRIBUTION_AGENT - Sends form invitations via email
+4. RESPONSE_COLLECTION_AGENT - Collects and validates form submissions
+5. ANALYTICS_AGENT - Analyzes responses and generates insights
+
+SETUP INSTRUCTIONS:
+-------------------
+
+For each agent, follow these steps in IBM Watson:
+
+1. Click "Build with AI" (as shown in your screenshot)
+
+2. In the prompt builder, structure your input based on the template:
+
+   • Purpose: What is the agent's role and goal?
+   • Actions: What tasks should it perform and how?
+   • Systems: Which apps or data sources should it use?
+   • Restrictions: What boundaries should it not cross?
+   • Examples: Include 1-2 realistic request examples
+   • Clarity: Keep it relevant and avoid unclear jargon
+
+3. Copy the content from each TXT file:
+   - FORM_GENERATOR_AGENT.txt → Create "Form Generator" agent
+   - FORM_EDITOR_AGENT.txt → Create "Form Editor" agent
+   - EMAIL_DISTRIBUTION_AGENT.txt → Create "Email Distribution" agent
+   - RESPONSE_COLLECTION_AGENT.txt → Create "Response Collection" agent
+   - ANALYTICS_AGENT.txt → Create "Analytics" agent
+
+4. Configure agent settings:
+   - Name: Use descriptive names (e.g., "Prompt2Form - Generator")
+   - Model: IBM Granite 3-8B (recommended for consistency)
+   - Temperature: 0.3 for Generator/Editor, 0.1 for others
+   - Max tokens: 1000-2000 depending on agent
+
+5. Connect data sources:
+   - Form database connection
+   - Resend API for email agent
+   - Response storage database
+   - Analytics data warehouse
+
+6. Test each agent with the examples provided in their prompt files
+
+7. Deploy and integrate with your application
+
+INTEGRATION ENDPOINTS:
+----------------------
+
+After creating agents in IBM Watson, you'll need to update your backend:
+
+backend/.env:
+```
+# IBM Watson Agent IDs
+WATSON_FORM_GENERATOR_ID=<your_agent_id>
+WATSON_FORM_EDITOR_ID=<your_agent_id>
+WATSON_EMAIL_AGENT_ID=<your_agent_id>
+WATSON_RESPONSE_AGENT_ID=<your_agent_id>
+WATSON_ANALYTICS_AGENT_ID=<your_agent_id>
+
+# IBM Watson API
+WATSON_API_KEY=<your_api_key>
+WATSON_API_URL=<your_watson_url>
+```
+
+AGENT WORKFLOW:
+---------------
+
+User Journey Flow:
+1. User describes form → FORM_GENERATOR_AGENT creates it
+2. User edits form → FORM_EDITOR_AGENT modifies it
+3. User publishes → EMAIL_DISTRIBUTION_AGENT sends invitations
+4. Recipients submit → RESPONSE_COLLECTION_AGENT validates & stores
+5. User views results → ANALYTICS_AGENT generates insights
+
+TESTING CHECKLIST:
+------------------
+
+FORM_GENERATOR_AGENT:
+□ Test with simple prompt ("Create a contact form")
+□ Test with complex prompt (multi-section survey)
+□ Test with sentiment analysis mode
+□ Test with statistical analysis mode
+□ Verify JSON output is valid
+□ Check question types are appropriate
+
+FORM_EDITOR_AGENT:
+□ Test direct commands ("Make question 2 required")
+□ Test contextual commands ("Change this to dropdown")
+□ Test vague commands ("Make it better")
+□ Test adding questions
+□ Test removing questions
+□ Test type conversions
+
+EMAIL_DISTRIBUTION_AGENT:
+□ Test single recipient
+□ Test multiple recipients
+□ Test invalid email handling
+□ Test custom message personalization
+□ Verify email delivery
+□ Check email template rendering
+
+RESPONSE_COLLECTION_AGENT:
+□ Test valid submission
+□ Test missing required fields
+□ Test invalid data types
+□ Test duplicate prevention
+□ Test rate limiting
+□ Verify data sanitization
+
+ANALYTICS_AGENT:
+□ Test with 10+ responses
+□ Test various question types
+□ Test sentiment analysis
+□ Test statistical calculations
+□ Verify insights quality
+□ Check chart specifications
+
+TROUBLESHOOTING:
+----------------
+
+Issue: Agent not responding
+Solution: Check API credentials, verify agent is deployed
+
+Issue: Invalid JSON output
+Solution: Adjust temperature to 0.2-0.3, add JSON validation to prompt
+
+Issue: Slow response times
+Solution: Optimize prompt length, use caching, consider async processing
+
+Issue: Inaccurate form generation
+Solution: Add more examples to prompt, adjust temperature, refine instructions
+
+Issue: Email delivery failures
+Solution: Verify Resend API key, check rate limits, validate email addresses
+
+BEST PRACTICES:
+---------------
+
+1. Monitor agent performance regularly
+2. Collect user feedback on generated forms
+3. Update prompts based on edge cases
+4. Implement proper error handling
+5. Cache frequent requests
+6. Log all agent interactions for debugging
+7. A/B test prompt variations
+8. Keep agents updated with latest models
+
+MAINTENANCE:
+------------
+
+Weekly:
+- Review agent logs for errors
+- Monitor response quality
+- Check usage metrics
+
+Monthly:
+- Update prompts based on feedback
+- Retrain with new examples
+- Optimize performance
+
+Quarterly:
+- Major prompt revisions
+- Model version upgrades
+- Feature enhancements
+
+SUPPORT:
+--------
+
+If you encounter issues:
+1. Check agent logs in IBM Watson dashboard
+2. Review the specific agent's prompt file
+3. Test with examples from the prompt
+4. Verify all environment variables are set
+5. Check API rate limits and quotas
+
+For more information:
+- IBM Watson Documentation: https://cloud.ibm.com/docs/watson
+- watsonx.ai Guide: https://www.ibm.com/products/watsonx-ai
+- Prompt Engineering Best Practices: https://www.ibm.com/topics/prompt-engineering

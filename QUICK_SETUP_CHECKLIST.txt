@@ -1,0 +1,90 @@
+IBM WATSON SERVICES - QUICK SETUP CHECKLIST
+===========================================
+
+Use this checklist to quickly set up all services and get your credentials.
+
+═══════════════════════════════════════════════════════════════════
+SERVICE 1: IBM WATSONX.AI
+═══════════════════════════════════════════════════════════════════
+
+□ Step 1: Create IBM Cloud API Key
+   URL: https://cloud.ibm.com/iam/apikeys (or Manage → Access (IAM) → API keys)
+   Click "Create +" → Name it → Copy the key
+   Save: IBM_CLOUD_API_KEY = _________________________
+
+□ Step 2: Create watsonx.ai Project
+   URL: https://cloud.ibm.com/catalog/services/watsonx-ai
+   Create project → Copy Project ID
+   Save: IBM_PROJECT_ID = _________________________
+
+═══════════════════════════════════════════════════════════════════
+SERVICE 2: IBM WATSONX ORCHESTRATE
+═══════════════════════════════════════════════════════════════════
+
+□ Step 1: Create Orchestrate Service
+   URL: https://cloud.ibm.com/catalog/services/watson-orchestrate
+   Create service → Choose region
+
+□ Step 2: Get Credentials
+   Service → Service credentials → New credential → View
+   Save: ORCHESTRATE_API_KEY = _________________________
+   Save: ORCHESTRATE_URL = _________________________
+
+═══════════════════════════════════════════════════════════════════
+SERVICE 3: WATSON SPEECH-TO-TEXT
+═══════════════════════════════════════════════════════════════════
+
+□ Step 1: Create STT Service
+   URL: https://cloud.ibm.com/catalog/services/speech-to-text
+   Plan: Lite (Free) → Create
+
+□ Step 2: Get Credentials
+   Service → Service credentials → New credential → View
+   Save: WATSON_STT_API_KEY = _________________________
+   Save: WATSON_STT_URL = _________________________
+
+═══════════════════════════════════════════════════════════════════
+SERVICE 4: WATSON TEXT-TO-SPEECH
+═══════════════════════════════════════════════════════════════════
+
+□ Step 1: Create TTS Service
+   URL: https://cloud.ibm.com/catalog/services/text-to-speech
+   Plan: Lite (Free) → Create
+
+□ Step 2: Get Credentials
+   Service → Service credentials → New credential → View
+   Save: WATSON_TTS_API_KEY = _________________________
+   Save: WATSON_TTS_URL = _________________________
+
+═══════════════════════════════════════════════════════════════════
+FINAL STEP: UPDATE .ENV FILE
+═══════════════════════════════════════════════════════════════════
+
+Copy all values above into: backend/.env
+
+# IBM watsonx.ai Configuration
+IBM_CLOUD_API_KEY=your_value_here
+IBM_PROJECT_ID=your_value_here
+
+# IBM watsonx Orchestrate Configuration
+ORCHESTRATE_API_KEY=your_value_here
+ORCHESTRATE_URL=your_value_here
+
+# Watson Speech-to-Text Configuration
+WATSON_STT_API_KEY=your_value_here
+WATSON_STT_URL=your_value_here
+
+# Watson Text-to-Speech Configuration
+WATSON_TTS_API_KEY=your_value_here
+WATSON_TTS_URL=your_value_here
+
+═══════════════════════════════════════════════════════════════════
+VERIFICATION
+═══════════════════════════════════════════════════════════════════
+
+□ Restart backend server
+□ Check console for service confirmations
+□ Test form generation
+□ Test voice features
+
+DONE! ✓

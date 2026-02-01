@@ -1,0 +1,196 @@
+IBM WATSON ORCHESTRATE - AGENT CONFIGURATION FIELD MAPPING
+============================================================
+
+This guide shows exactly where to copy each section from the CONFIG files
+into the IBM Watson Orchestrate interface fields.
+
+FILES CREATED:
+--------------
+1. FORM_GENERATOR_CONFIG.txt
+2. FORM_EDITOR_CONFIG.txt
+3. EMAIL_DISTRIBUTION_CONFIG.txt
+4. RESPONSE_COLLECTION_CONFIG.txt
+5. ANALYTICS_CONFIG.txt
+
+FIELD MAPPING FOR EACH AGENT:
+------------------------------
+
+┌─────────────────────────────────────────────────────────────────┐
+│ PROFILE SECTION                                                 │
+├─────────────────────────────────────────────────────────────────┤
+│ Field: Description*                                             │
+│ Copy from: === PROFILE - DESCRIPTION === section               │
+│ Character limit: As needed                                      │
+│ Purpose: Describes what the agent does for users and other     │
+│          agents                                                 │
+└─────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────┐
+│ WELCOME MESSAGE SECTION                                         │
+├─────────────────────────────────────────────────────────────────┤
+│ Field: Welcome message                                          │
+│ Copy from: === WELCOME MESSAGE === section                     │
+│ Character limit: 100 characters                                 │
+│ Purpose: Customize the welcome message on the home screen       │
+└─────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────┐
+│ QUICK START PROMPTS SECTION                                     │
+├─────────────────────────────────────────────────────────────────┤
+│ Field: Pre-set messages to start conversation                  │
+│ Copy from: === QUICK START PROMPTS === section                 │
+│ How to add: Click "Add prompt" button for each                 │
+│             - Add Prompt 1 → Click "Add prompt" → Paste        │
+│             - Add Prompt 2 → Click "Add prompt" → Paste        │
+│             - Add Prompt 3 → Click "Add prompt" → Paste        │
+│ Purpose: Pre-built example queries users can click             │
+└─────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────┐
+│ AGENT STYLE SECTION                                             │
+├─────────────────────────────────────────────────────────────────┤
+│ Recommended Setting: Default (Recommended)                      │
+│ Reason: Relies on the model's intrinsic ability to understand, │
+│         plan and call tools and knowledge                       │
+│                                                                  │
+│ Alternative: ReAct                                              │
+│ Use when: High stakes apps requiring multi-step reasoning      │
+└─────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────┐
+│ BEHAVIOR SECTION - INSTRUCTIONS                                 │
+├─────────────────────────────────────────────────────────────────┤
+│ Field: Instructions                                             │
+│ Copy from: === BEHAVIOR - INSTRUCTIONS === section             │
+│ Purpose: Specify what your agent should do, how it should      │
+│          respond, and any restrictions it should follow         │
+└─────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────┐
+│ GUIDELINES SECTION                                              │
+├─────────────────────────────────────────────────────────────────┤
+│ Field: Guidelines                                               │
+│ Copy from: === GUIDELINES === section                          │
+│ How to add: Click "Add Guideline" button for each guideline    │
+│             Each guideline from the file becomes one entry      │
+│             - Guideline 1 → Click "Add Guideline" → Paste      │
+│             - Guideline 2 → Click "Add Guideline" → Paste      │
+│             - Continue for all guidelines (10-11 per agent)    │
+│ Purpose: Add rules that guide an agent's actions and responses │
+└─────────────────────────────────────────────────────────────────┘
+
+STEP-BY-STEP SETUP FOR EACH AGENT:
+-----------------------------------
+
+1. Create New Agent in IBM Watson Orchestrate
+   └─ Click "Build with AI" → Give it a name
+
+2. Fill PROFILE section
+   └─ Copy entire "PROFILE - DESCRIPTION" → Paste in Description field
+
+3. Fill WELCOME MESSAGE section
+   └─ Copy entire "WELCOME MESSAGE" → Paste in Welcome message field
+
+4. Add QUICK START PROMPTS
+   └─ Click "Add prompt" button
+   └─ Paste Prompt 1
+   └─ Click "Add prompt" button again
+   └─ Paste Prompt 2
+   └─ Click "Add prompt" button again
+   └─ Paste Prompt 3
+
+5. Select AGENT STYLE
+   └─ Select "Default (Recommended)" radio button
+
+6. Fill BEHAVIOR - INSTRUCTIONS
+   └─ Scroll to Behavior section
+   └─ Copy entire "BEHAVIOR - INSTRUCTIONS" → Paste in Instructions field
+
+7. Add GUIDELINES
+   └─ Scroll to Guidelines section
+   └─ Click "Add Guideline" for each guideline
+   └─ Copy Guideline 1 → Paste → Save
+   └─ Copy Guideline 2 → Paste → Save
+   └─ Repeat for all 10-11 guidelines
+
+8. Configure Voice Modality (Optional)
+   └─ Click "Create voice configuration" if voice interaction needed
+
+9. Save and Test
+   └─ Save the agent
+   └─ Test with the quick start prompts
+   └─ Verify responses match expectations
+
+RECOMMENDED ORDER OF CREATION:
+-------------------------------
+
+1. FORM_GENERATOR_AGENT (most critical - creates forms)
+2. FORM_EDITOR_AGENT (allows editing)
+3. RESPONSE_COLLECTION_AGENT (collects submissions)
+4. ANALYTICS_AGENT (analyzes responses)
+5. EMAIL_DISTRIBUTION_AGENT (distributes forms)
+
+TESTING CHECKLIST AFTER SETUP:
+-------------------------------
+
+For each agent, test with the Quick Start Prompts provided:
+
+FORM_GENERATOR:
+□ Test Prompt 1: Customer satisfaction survey
+□ Test Prompt 2: Event registration form
+□ Test Prompt 3: Product feedback form
+□ Verify JSON output is valid
+
+FORM_EDITOR:
+□ Test Prompt 1: Make question required
+□ Test Prompt 2: Change to dropdown
+□ Test Prompt 3: Add new question
+□ Verify only requested changes applied
+
+EMAIL_DISTRIBUTION:
+□ Test Prompt 1: Send to specific emails
+□ Test Prompt 2: Distribute with custom message
+□ Test Prompt 3: Bulk send with tracking
+□ Verify email validation works
+
+RESPONSE_COLLECTION:
+□ Test Prompt 1: Valid submission
+□ Test Prompt 2: Required fields check
+□ Test Prompt 3: Bulk import
+□ Verify validation catches errors
+
+ANALYTICS:
+□ Test Prompt 1: Generate insights
+□ Test Prompt 2: Statistical summary
+□ Test Prompt 3: Sentiment analysis
+□ Verify calculations are accurate
+
+COMMON ISSUES & SOLUTIONS:
+--------------------------
+
+Issue: Guidelines won't save
+Solution: Ensure each guideline is under character limit, simplify if needed
+
+Issue: Agent gives inconsistent responses
+Solution: Check Agent Style is set to "Default", review Instructions clarity
+
+Issue: Quick start prompts don't appear
+Solution: Ensure you clicked "Add prompt" and saved each one individually
+
+Issue: Agent doesn't follow guidelines
+Solution: Move critical rules to "Instructions" section, simplify guidelines
+
+Issue: Welcome message too long
+Solution: Shorten to under 100 characters, move details to first prompt
+
+TIPS FOR OPTIMIZATION:
+----------------------
+
+1. Keep Instructions concise but complete
+2. Make Guidelines specific and actionable
+3. Test Quick Start Prompts before deploying
+4. Use Default agent style unless you need multi-step reasoning
+5. Update guidelines based on real usage patterns
+6. Monitor agent performance and adjust prompts accordingly
+7. Keep voice modality optional unless needed
+8. Version control your configurations (save these files!)

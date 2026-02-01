@@ -10,6 +10,7 @@ import TemplatesPanel from './TemplatesPanel';
 import DesignPanel from './DesignPanel';
 import QuestionEditor from './QuestionEditor';
 import STTButton from './STTButton';
+import SurveyModeSelector, { SurveyMode } from './SurveyModeSelector';
 
 const FormBuilder: React.FC = () => {
   const { currentLanguage, t } = useLanguage();
@@ -25,11 +26,26 @@ const FormBuilder: React.FC = () => {
   const [shareUrl, setShareUrl] = useState<string>('');
   const [isPublishing, setIsPublishing] = useState(false);
   const [analytics, setAnalytics] = useState<any>(null);
+  const [surveyMode, setSurveyMode] = useState<SurveyMode>('balanced');
 
   // Real form generation using IBM watsonx.ai
   const generateForm = async (userPrompt: string): Promise<FormStructure> => {
     console.log('🔄 generateForm wrapper called with:', userPrompt);
-    const result = await watsonxService.generateForm(userPrompt);
+    console.log('📊 Survey mode:', surveyMode);
+
+    // Add survey mode context to the prompt
+    let enhancedPrompt = userPrompt;
+
+    if (surveyMode === 'sentiment') {
+      enhancedPrompt = `${userPrompt}\n\nOptimize for sentiment analysis: Include emotion-focused questions, open-ended text fields, satisfaction scales, and NPS-style ratings.`;
+    } else if (surveyMode === 'statistical') {
+      enhancedPrompt = `${userPrompt}\n\nOptimize for statistical analysis: Include numerical inputs, categorical data, demographic segments, and measurable metrics.`;
+    } else if (surveyMode === 'balanced') {
+      enhancedPrompt = `${userPrompt}\n\nUse a balanced approach: Include a mix of both sentiment (emotions, opinions) and statistical (numbers, categories) question types for comprehensive insights.`;
+    }
+
+    console.log('📝 Enhanced prompt:', enhancedPrompt);
+    const result = await watsonxService.generateForm(enhancedPrompt);
     console.log('🔄 generateForm wrapper returning:', result);
     return result;
   };
@@ -563,7 +579,13 @@ Instructions:
                 </div>
               </div>
             </div>
-            
+
+            {/* Survey Mode Selector */}
+            <SurveyModeSelector
+              selectedMode={surveyMode}
+              onModeChange={setSurveyMode}
+            />
+
             <div className="cta-section">
               <div className="prompt-container">
                 <div className="prompt-header">
